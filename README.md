@@ -1,315 +1,259 @@
-# 45s Supertrend Strategy Backtesting
+# Capital Backtesting Framework
 
-A high-performance Python backtesting system for the 45s Supertrend trading strategy on XAU/USD (Gold). This implementation matches TradingView's Pine Script behavior exactly, validated against live trading results.
+Modular Python package for backtesting and reverse-engineering TradingView PineScript strategies.
 
-## 🎯 Features
+## Installation
 
-- **Exact TradingView Matching**: Replicates Pine Script strategy with 99%+ accuracy
-- **Modular Design**: Clean separation between indicators, strategy, and execution
-- **Comprehensive Metrics**: Detailed performance analysis including:
-  - Total P&L and returns
-  - Win rate and trade statistics
-  - Profit Factor and Risk/Reward ratio
-  - Maximum drawdown and risk metrics
-  - Sharpe ratio
-- **High Performance**: Uses Polars and NumPy for fast data processing
-- **Well Tested**: Unit tests for indicators and validation against real trading data
-
-## 📊 Strategy Overview
-
-The 45s Supertrend strategy uses multiple timeframe Supertrend indicators combined with trend filters:
-
-- **Entry Conditions**:
-  - All 3 Supertrends bullish (14/2.0, 20/4.0, 30/7.0)
-  - Price above SMA 900
-  - ADX >= 25 (not consolidating)
-- **Exit**: ATR-based trailing stop (15x multiplier)
-- **Leverage**: 20x
-- **Commission**: $0.25 per contract (entry + exit)
-
-## 📁 Project Structure
-
-```
-.
-├── strategy_45s.py              # Main strategy implementation
-├── pinescript_indicators.py     # Pine Script-like indicator library
-├── run_backtest.py              # Comprehensive backtest report generator
-├── validate_strategy.py         # Validation against TradingView results
-├── test_indicators.py           # Unit tests for indicators
-├── data/                        # Market data files
-│   └── xauusd_1min_*.parquet
-├── tests/                       # Test fixtures and references
-│   ├── GOLD Current Running Data Feb 4 2026.csv
-│   └── target_strategy.pine
-├── scripts/                     # Utility scripts
-│   └── download_historical_data.py
-├── pyproject.toml               # Dependencies
-└── README.md
-```
-
-## 🚀 Quick Start
-
-### Installation
-
-1. **Clone the repository**:
-   ```bash
-   git clone <repo-url>
-   cd capital_xauusd_backtesting
-   ```
-
-2. **Install dependencies** (using uv):
-   ```bash
-   uv sync
-   ```
-
-   Or using pip:
-   ```bash
-   pip install polars numpy pandas
-   ```
-
-### Running a Backtest
-
-**Basic usage** - Run comprehensive backtest report:
 ```bash
-uv run python run_backtest.py
+pip install -e .
 ```
 
-This generates a detailed report including:
-- Performance overview (P&L, returns, leverage)
-- Trade statistics (win rate, total trades)
-- Win/loss analysis (average win/loss, max win/loss)
-- Performance ratios (Profit Factor, R/R, Expectancy, Sharpe)
-- Risk metrics (max drawdown, average drawdown)
-- Strategy rating (0-100 score)
+## Quick Start
 
-**Example output**:
-```
-================================================================================
-📊 COMPREHENSIVE BACKTEST REPORT
-================================================================================
-
-💰 PERFORMANCE OVERVIEW
-  Initial Capital:        $798.12
-  Final Equity:           $4,973.09
-  Total P&L:              $4,174.97
-  Total Return:           523.10%
-
-📊 PERFORMANCE RATIOS
-  Profit Factor:          4.44
-  Risk/Reward Ratio:      4.44
-  Expectancy:             $260.94 per trade
-
-⚠️  RISK METRICS
-  Max Drawdown:           $2,174.87 (43.50%)
-
-🎯 STRATEGY RATING: 70/100
-  ✅ Excellent profit factor (>3.0)
-  ✅ Good win rate (>50%)
-  ✅ Excellent risk/reward ratio (>2.0)
-  ❌ High drawdown (>30%)
-```
-
-### Validation Against TradingView
-
-Compare Python results with TradingView:
+Run the example script:
 ```bash
-uv run python validate_strategy.py
+python scripts/run_backtest_simple.py
 ```
 
-This loads the TradingView trade list and compares:
-- Entry/exit timing (should match exactly)
-- Entry/exit prices (within cents)
-- P&L per trade (within 1-2%)
-
-### Running Tests
-
-Test indicator implementations:
-```bash
-uv run python test_indicators.py
-```
-
-Tests include:
-- SMA calculation
-- ATR using Wilder's RMA
-- Supertrend direction and values
-- DMI/ADX calculation
-
-## 📈 Performance Metrics
-
-### Key Results (Jan 12 - Feb 4, 2026)
-
-| Metric | Value |
-|--------|-------|
-| **Total Return** | 523.10% |
-| **Total Trades** | 16 |
-| **Win Rate** | 50.0% |
-| **Profit Factor** | 4.44 |
-| **Risk/Reward** | 4.44:1 |
-| **Max Drawdown** | 43.50% |
-| **Expectancy** | $260.94/trade |
-
-### TradingView Validation
-
-| Metric | TradingView | Python | Difference |
-|--------|-------------|--------|------------|
-| **Total P&L** | $4,126.65 | $4,174.97 | +$48.32 (+1.17%) |
-| **Total Return** | 517.05% | 523.10% | +6.05% |
-| **Trades** | 16 | 16 | ✅ Match |
-| **Entry Timing** | - | - | ✅ Exact match (all 16 trades) |
-| **Entry Prices** | - | - | ✅ Exact match (all 16 trades) |
-
-## 🔬 Implementation Details
-
-### Critical Discoveries
-
-During validation against TradingView, we discovered these key implementation details:
-
-1. **Next-Bar Entry Logic**: When conditions are met on bar N, the strategy enters at the OPEN of bar N+1 (not on the same bar)
-
-2. **Indicator Warmup Period**: Strategy waits for 900 bars before checking entry conditions (matching the SMA period)
-
-3. **Price Execution**:
-   - **Entry**: Uses OPEN price of entry bar
-   - **Exit**: Uses CLOSE price when trailing stop is hit
-
-4. **Position Sizing**: Rounded to 1 decimal place to match TradingView
-
-5. **Commission Model**: $0.25 per contract on BOTH entry and exit = $0.50 total per round trip
-
-### Indicator Implementation
-
-All indicators match Pine Script behavior exactly:
-
-- **ATR**: Uses RMA (Wilder's smoothing) not SMA
-- **Supertrend**: Three-step calculation (basic bands → final bands → direction)
-- **DMI/ADX**: Standard Wilder's DMI implementation
-- **SMA**: Simple moving average
-
-## 📊 Customization
-
-### Modifying Strategy Parameters
-
-Edit `strategy_45s.py`:
+Or use in your code:
 
 ```python
-class Strategy45s:
-    def __init__(self,
-                 initial_capital: float = 798.12,
-                 leverage: float = 20.0,
-                 commission: float = 0.25):
+from capital_backtesting import BacktestConfig, BacktestEngine, calculate_metrics, print_metrics
+from capital_backtesting.strategies import Strategy45sV2
+from capital_backtesting.data import DataLoader
 
-        # Strategy parameters
-        self.sma_length = 900
-        self.st1_period = 14
-        self.st1_factor = 2.0
-        self.st2_period = 20
-        self.st2_factor = 4.0
-        self.st3_period = 30
-        self.st3_factor = 7.0
-        self.trail_atr_period = 14
-        self.trail_atr_mult = 15.0  # Key parameter!
-        self.adx_period = 28
-        self.adx_threshold = 25
+# Load data
+loader = DataLoader(data_dir="data")
+df = loader.load_parquet()
+
+# Configure and run backtest
+config = BacktestConfig(initial_capital=1000.0, leverage=20.0, commission=0.25)
+strategy = Strategy45sV2(config)
+result = BacktestEngine(strategy).run(df)
+
+# Print metrics and plot results
+metrics = calculate_metrics(result)
+if metrics:
+    print_metrics(metrics, config)
+
+# Plot equity curve
+from capital_backtesting import plot_equity_curve
+plot_equity_curve(result, title="My Strategy - Equity Curve")
 ```
 
-### Changing Date Range
+## Project Structure
 
-Edit `run_backtest.py`:
+```
+capital_backtesting/              # Main package
+├── core/                        # Backtesting engine, config, metrics
+├── indicators/                  # Technical indicators (Polars & NumPy)
+├── strategies/                  # Strategy implementations
+│   ├── base.py                 # BaseStrategy abstract class
+│   └── reverse_engineered/     # TradingView strategies
+├── data/                        # Data download & loading utilities
+└── utils/                       # Helper functions
+
+scripts/                         # Example scripts
+├── run_backtest_simple.py      # Simple backtest example
+├── optimize_strategy_optuna.py # Hyperparameter optimization
+└── ...
+
+tests/                          # Test data and validation
+└── {strategy_name}/
+    ├── *.csv                   # TradingView exported trades
+    └── *.pine                  # PineScript code
+```
+
+## Creating a New Strategy
+
+1. Create a new file in `capital_backtesting/strategies/reverse_engineered/`
+2. Extend `BaseStrategy` and implement required methods:
 
 ```python
-# Run backtest
-start_date = '2026-01-12'  # Change this date
-equity_curve, trades = strategy.run_backtest(df, start_date=start_date)
+from capital_backtesting.strategies.base import BaseStrategy
+from capital_backtesting.core.config import BacktestConfig
+from capital_backtesting.indicators.pinescript import TA
+import numpy as np
+import polars as pl
+
+class MyStrategy(BaseStrategy):
+    def __init__(self, config: BacktestConfig):
+        super().__init__(config)
+        # Initialize strategy parameters
+        self.rsi_period = 14
+        self.rsi_oversold = 30
+
+    def calculate_indicators(self, df: pl.DataFrame) -> dict[str, np.ndarray]:
+        """Calculate all needed indicators."""
+        high = df["high"].to_numpy()
+        low = df["low"].to_numpy()
+        close = df["close"].to_numpy()
+
+        # Use TA class for PineScript-compatible indicators
+        rsi = TA.sma(close, self.rsi_period)
+
+        return {"rsi": rsi}
+
+    def check_entry_conditions(self, i: int, close, high, low, indicators) -> bool:
+        """Check if we should enter a trade."""
+        return indicators["rsi"][i] < self.rsi_oversold
+
+    def calculate_exit_stop(self, i, entry_price, highest_since_entry,
+                           bars_since_entry, high, low, close,
+                           indicators, current_stop) -> float:
+        """Calculate stop loss."""
+        return entry_price * 0.98  # 2% stop loss
+
+    def get_warmup_period(self) -> int:
+        """Return warmup period needed."""
+        return self.rsi_period
+
+    def get_strategy_params(self) -> dict:
+        """Return strategy parameters."""
+        return {
+            "rsi_period": self.rsi_period,
+            "rsi_oversold": self.rsi_oversold
+        }
 ```
 
-### Using Different Data
+3. Add to `capital_backtesting/strategies/reverse_engineered/__init__.py`
+4. Test your strategy!
 
-Place your OHLCV data in `data/` directory as a Parquet file:
-- Must have columns: `timestamp`, `open`, `high`, `low`, `close`, `volume`
-- Filename pattern: `xauusd_1min_*.parquet`
+## Reverse Engineering TradingView Strategies
 
-Or download fresh data:
+This framework is designed to help reverse-engineer TradingView PineScript strategies:
+
+1. **Export trades** from TradingView to CSV (place in `tests/{strategy_name}/`)
+2. **Copy PineScript code** to `tests/{strategy_name}/target_strategy.pine`
+3. **Implement strategy** using `BaseStrategy` and `TA` indicators
+4. **Validate** by comparing with exported trades
+5. **Optimize** using Optuna for hyperparameter tuning
+
+### Workflow
+
+```
+TradingView Strategy
+    ↓
+Export trades.csv + strategy.pine
+    ↓
+Implement in Python (use TA indicators for exact match)
+    ↓
+Validate against exported trades
+    ↓
+Optimize on larger dataset
+    ↓
+Test on out-of-sample data
+```
+
+## Key Components
+
+### Indicators
+
+Two APIs available:
+
+**Polars-based (recommended for new code):**
+```python
+from capital_backtesting.indicators import sma, atr, add_supertrend
+df = df.with_columns(sma(pl.col("close"), 900).alias("sma_900"))
+```
+
+**NumPy-based PineScript (for TradingView matching):**
+```python
+from capital_backtesting.indicators.pinescript import TA
+sma_values = TA.sma(close_array, 900)
+```
+
+### Strategy Optimization
+
+Use Optuna for hyperparameter tuning with time-series cross-validation:
+
 ```bash
-uv run python scripts/download_historical_data.py
+python scripts/optimize_strategy_optuna.py
 ```
 
-See the [data download documentation](scripts/README.md) for details on downloading historical data from Capital.com.
+Features:
+- Bayesian optimization
+- Time-series K-fold cross-validation
+- Prevents overfitting with proper train/test splits
+- Exports best parameters to JSON
 
-## 🧪 Testing
-
-### Unit Tests
-
-```bash
-uv run python test_indicators.py
-```
-
-Tests all indicator implementations for correctness.
-
-### Strategy Validation
-
-```bash
-uv run python validate_strategy.py
-```
-
-Compares Python implementation against TradingView CSV export.
-
-## 📝 API Reference
-
-### Strategy45s
-
-Main strategy class implementing the 45s Supertrend system.
+### Data Management
 
 ```python
-strategy = Strategy45s(
-    initial_capital=798.12,  # Starting capital
+from capital_backtesting.data import DataLoader, CapitalComDownloader
+
+# Download data
+downloader = CapitalComDownloader(epic="GOLD", is_demo=True)
+downloader.authenticate()
+data = downloader.download_data(start_date, end_date)
+
+# Load data
+loader = DataLoader(data_dir="data")
+df = loader.load_parquet("xauusd_1min_*.parquet")
+```
+
+## Configuration
+
+Strategy configuration uses `BacktestConfig`:
+
+```python
+from capital_backtesting import BacktestConfig
+
+config = BacktestConfig(
+    initial_capital=1000.0,  # Starting capital
     leverage=20.0,           # Position leverage
-    commission=0.25          # Commission per contract
+    commission=0.25,         # Per-trade commission
+    start_date="2025-01-01"  # Optional: filter trades from this date
 )
-
-equity_curve, trades = strategy.run_backtest(df, start_date='2026-01-12')
 ```
 
-### Indicators (pinescript_indicators.py)
+## Performance Metrics
 
-```python
-from pinescript_indicators import ta
+The framework calculates comprehensive metrics:
 
-# Simple Moving Average
-sma = ta.sma(close, period=900)
+- Total P&L and returns
+- Win rate and trade statistics
+- Profit factor and risk/reward ratio
+- Maximum drawdown and average drawdown
+- Sharpe ratio
+- Average trade duration
 
-# Average True Range
-atr = ta.atr(high, low, close, period=14)
+## Best Practices
 
-# Supertrend
-supertrend, direction = ta.supertrend(high, low, close, factor=2.0, atr_period=14)
+1. **Start simple**: Use minimal parameters to avoid overfitting
+2. **Use warmup period**: Ensure indicators have enough data
+3. **Time-series CV**: Use proper train/test splits for optimization
+4. **Validate against TradingView**: Match trades exactly before optimizing
+5. **Test out-of-sample**: Always validate on unseen data
 
-# DMI/ADX
-di_plus, di_minus, adx = ta.dmi(high, low, close, period=28)
+## Project Structure
+
+```
+capital_backtesting/         # Main package
+├── core/                   # BacktestEngine, BacktestConfig, metrics
+├── indicators/             # Technical indicators (Polars + NumPy)
+├── strategies/             # BaseStrategy + reverse_engineered/
+├── data/                   # DataLoader, CapitalComDownloader
+└── utils/                  # Utilities
+
+scripts/
+└── run_backtest_simple.py  # Example usage
+
+data/                       # Market data (~500MB parquet)
 ```
 
-## 🤝 Contributing
+## Additional Resources
 
-Contributions welcome! Please:
-1. Fork the repository
-2. Create a feature branch
-3. Add tests for new functionality
-4. Ensure all tests pass
-5. Submit a pull request
+- `scripts/README.md` - Usage examples (optimization, validation, data download)
+- `docs/REFACTORING_NOTES.md` - Migration guide from old structure
 
-## ⚖️ License
+## Contributing
 
-MIT License - see LICENSE file for details
+1. Add new strategies to `capital_backtesting/strategies/reverse_engineered/`
+2. Add new indicators to `capital_backtesting/indicators/`
+3. Follow the code style (use ruff for formatting)
+4. Add tests for new functionality
 
-## 🙏 Acknowledgments
+## License
 
-- TradingView for Pine Script reference implementation
-- Capital.com for market data API
-- Polars team for high-performance DataFrame library
-
-## 📮 Contact
-
-For questions or issues, please open a GitHub issue.
-
----
-
-**Disclaimer**: This is for educational purposes only. Past performance does not guarantee future results. Always test strategies thoroughly before live trading.
+MIT

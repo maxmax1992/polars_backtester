@@ -1,9 +1,17 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
 [project]
-name = "capital-xauusd-backtesting"
+name = "capital-backtesting"
 version = "0.1.0"
-description = "Download and backtest XAU/USD historical data from Capital.com API"
+description = "Modular Python framework for backtesting and reverse-engineering TradingView PineScript strategies"
 readme = "README.md"
-requires-python = "==3.12.*"
+requires-python = ">=3.12"
+license = { text = "MIT" }
+authors = [
+    { name = "Your Name", email = "your.email@example.com" }
+]
 dependencies = [
     "requests>=2.31.0",
     "pandas>=2.0.0",
@@ -12,4 +20,66 @@ dependencies = [
     "polars>=1.38.0",
     "matplotlib>=3.7.0",
     "numpy>=1.24.0",
+    "tqdm>=4.65.0",
+    "optuna>=4.7.0",
+    "click>=8.1.0",
 ]
+
+[project.optional-dependencies]
+dev = [
+    "ruff>=0.1.0",
+    "mypy>=1.0.0",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+# Exclude common directories
+exclude = [
+    ".git",
+    ".venv",
+    "__pycache__",
+    "build",
+    "dist",
+    "examples",
+]
+
+[tool.ruff.lint]
+# Enable pycodestyle (E), Pyflakes (F), isort (I), and more
+select = ["E", "F", "I", "N", "W", "UP", "B", "A", "C4", "PT"]
+ignore = [
+    "E501",  # Line too long (many are print statements that are hard to break meaningfully)
+    "E722",  # Allow bare except in some cases
+]
+
+[tool.ruff.format]
+# Use double quotes for strings
+quote-style = "double"
+indent-style = "space"
+line-ending = "auto"
+
+[tool.ruff.lint.isort]
+# Sort imports
+known-first-party = ["capital_backtesting"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["capital_backtesting"]
+
+[tool.mypy]
+python_version = "3.12"
+warn_return_any = true
+warn_unused_configs = true
+disallow_untyped_defs = false
+disallow_incomplete_defs = false
+check_untyped_defs = true
+no_implicit_optional = true
+warn_redundant_casts = true
+warn_unused_ignores = true
+warn_no_return = true
+follow_imports = "normal"
+ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
+module = "tests.*"
+ignore_errors = true

@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>3ST Trailing Strategy Comparison</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+            font-size: 2.5em;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .comparison-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(600px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .strategy-card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+
+        .strategy-title {
+            font-size: 1.5em;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 3px solid #667eea;
+            color: #333;
+        }
+
+        .winner {
+            border: 3px solid #10b981;
+            background: linear-gradient(to bottom, white, #f0fdf4);
+        }
+
+        .winner .strategy-title {
+            color: #10b981;
+            border-bottom-color: #10b981;
+        }
+
+        .winner-badge {
+            display: inline-block;
+            background: #10b981;
+            color: white;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.8em;
+            margin-left: 10px;
+            font-weight: bold;
+        }
+
+        .params-section, .metrics-section {
+            margin-bottom: 25px;
+        }
+
+        .section-title {
+            font-size: 1.2em;
+            color: #667eea;
+            margin-bottom: 15px;
+            font-weight: 600;
+        }
+
+        .param-row, .metric-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px;
+            margin-bottom: 5px;
+            background: #f8f9fa;
+            border-radius: 5px;
+        }
+
+        .param-row:nth-child(even), .metric-row:nth-child(even) {
+            background: #e9ecef;
+        }
+
+        .param-label, .metric-label {
+            font-weight: 500;
+            color: #495057;
+        }
+
+        .param-value, .metric-value {
+            font-weight: 600;
+            color: #212529;
+        }
+
+        .positive {
+            color: #10b981;
+        }
+
+        .negative {
+            color: #ef4444;
+        }
+
+        .highlight-box {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .highlight-value {
+            font-size: 2.5em;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 15px;
+            margin-top: 30px;
+        }
+
+        .summary-card {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .summary-card h3 {
+            color: #667eea;
+            margin-bottom: 15px;
+        }
+
+        .comparison-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        .comparison-item:last-child {
+            border-bottom: none;
+        }
+
+        .better {
+            font-weight: bold;
+            color: #10b981;
+        }
+
+        .worse {
+            color: #ef4444;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📊 3ST Trailing Strategy Comparison</h1>
+
+        <div class="comparison-grid">
+            <!-- Strategy 1: Multi-objective Optimized -->
+            <div class="strategy-card">
+                <h2 class="strategy-title">Strategy 1: Multi-Objective Optimized</h2>
+
+                <div class="highlight-box">
+                    <div>Final Equity</div>
+                    <div class="highlight-value">$701,854</div>
+                    <div>Total Return: 70,085%</div>
+                </div>
+
+                <div class="params-section">
+                    <div class="section-title">📋 Parameters</div>
+                    <div class="param-row">
+                        <span class="param-label">SMA Length:</span>
+                        <span class="param-value">197</span>
+                    </div>
+                    <div class="param-row">
+                        <span class="param-label">ST1 Period/Factor:</span>
+                        <span class="param-value">16 / 47.7</span>
+                    </div>
+                    <div class="param-row">
+                        <span class="param-label">ST2 Period/Factor:</span>
+                        <span class="param-value">4 / 33.3</span>
+                    </div>
+                    <div class="param-row">
+                        <span class="param-label">ST3 Period/Factor:</span>
+                        <span class="param-value">24 / 48.9</span>
+                    </div>
+                    <div class="param-row">
+                        <span class="param-label">Trail ATR Period/Mult:</span>
+                        <span class="param-value">39 / 20.5</span>
+                    </div>
+                    <div class="param-row">
+                        <span class="param-label">Optimization Trials:</span>
+                        <span class="param-value">5,000</span>
+                    </div>
+                </div>
+
+                <div class="metrics-section">
+                    <div class="section-title">📈 Performance Metrics</div>
+                    <div class="metric-row">
+                        <span class="metric-label">Total Trades:</span>
+                        <span class="metric-value">365</span>
+                    </div>
+                    <div class="metric-row">
+                        <span class="metric-label">Win Rate:</span>
+                        <span class="metric-value positive">43.8%</span>
+                    </div>
+                    <div class="metric-row">
+                        <span class="metric-label">Profit Factor:</span>
+                        <span class="metric-value">1.72</span>
+                    </div>
+                    <div class="metric-row">
+                        <span class="metric-label">Risk/Reward:</span>
+                        <span class="metric-value">2.20</span>
+                    </div>
+                    <div class="metric-row">
+                        <span class="metric-label">Expectancy:</span>
+                        <span class="metric-value positive">$1,920.15</span>
+                    </div>
+                    <div class="metric-row">
+                        <span class="metric-label">Sharpe Ratio:</span>
+                        <span class="metric-value">0.18</span>
+                    </div>
+                    <div class="metric-row">
+                        <span class="metric-label">Max Drawdown:</span>
+                        <span class="metric-value negative">-65.55% ($386,869)</span>
+                    </div>
+                    <div class="metric-row">
+                        <span class="metric-label">Avg Win/Loss:</span>
+                        <span class="metric-value">$10,466 / -$4,750</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Strategy 2: Legacy Non-Multi-Objective -->
+            <div class="strategy-card winner">
+                <h2 class="strategy-title">
+                    Strategy 2: Legacy (No Multi-Obj)
+                    <span class="winner-badge">🏆 WINNER</span>
+                </h2>
+
+                <div class="highlight-box">
+                    <div>Final Equity</div>
+                    <div class="highlight-value">$1,125,867</div>
+                    <div>Total Return: 112,487%</div>
+                </div>
+
+                <div class="params-section">
+                    <div class="section-title">📋 Parameters</div>
+                    <div class="param-row">
+                        <span class="param-label">SMA Length:</span>
+                        <span class="param-value">20</span>
+                    </div>
+                    <div class="param-row">
+                        <span class="param-label">ST1 Period/Factor:</span>
+                        <span class="param-value">6 / 9.0</span>
+                    </div>
+                    <div class="param-row">
+                        <span class="param-label">ST2 Period/Factor:</span>
+                        <span class="param-value">21 / 7.5</span>
+                    </div>
+                    <div class="param-row">
+                        <span class="param-label">ST3 Period/Factor:</span>
+                        <span class="param-value">10 / 28</span>
+                    </div>
+                    <div class="param-row">
+                        <span class="param-label">Trail ATR Period/Mult:</span>
+                        <span class="param-value">31 / 18.5</span>
+                    </div>
+                </div>
+
+                <div class="metrics-section">
+                    <div class="section-title">📈 Performance Metrics</div>
+                    <div class="metric-row">
+                        <span class="metric-label">Total Trades:</span>
+                        <span class="metric-value">552</span>
+                    </div>
+                    <div class="metric-row">
+                        <span class="metric-label">Win Rate:</span>
+                        <span class="metric-value">40.2%</span>
+                    </div>
+                    <div class="metric-row">
+                        <span class="metric-label">Profit Factor:</span>
+                        <span class="metric-value better">1.81</span>
+                    </div>
+                    <div class="metric-row">
+                        <span class="metric-label">Risk/Reward:</span>
+                        <span class="metric-value better">2.69</span>
+                    </div>
+                    <div class="metric-row">
+                        <span class="metric-label">Expectancy:</span>
+                        <span class="metric-value positive better">$2,037.80</span>
+                    </div>
+                    <div class="metric-row">
+                        <span class="metric-label">Sharpe Ratio:</span>
+                        <span class="metric-value">0.15</span>
+                    </div>
+                    <div class="metric-row">
+                        <span class="metric-label">Max Drawdown:</span>
+                        <span class="metric-value negative">-75.47% ($880,837)</span>
+                    </div>
+                    <div class="metric-row">
+                        <span class="metric-label">Avg Win/Loss:</span>
+                        <span class="metric-value">$11,333 / -$4,215</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="summary-grid">
+            <div class="summary-card">
+                <h3>💰 Returns Comparison</h3>
+                <div class="comparison-item">
+                    <span>Strategy 1:</span>
+                    <span>$701,854 (70,085%)</span>
+                </div>
+                <div class="comparison-item">
+                    <span>Strategy 2:</span>
+                    <span class="better">$1,125,867 (112,487%)</span>
+                </div>
+                <div class="comparison-item" style="margin-top: 10px; padding-top: 10px; border-top: 2px solid #667eea;">
+                    <span><strong>Difference:</strong></span>
+                    <span class="better"><strong>+$424,013 (+60%)</strong></span>
+                </div>
+            </div>
+
+            <div class="summary-card">
+                <h3>🎯 Trading Activity</h3>
+                <div class="comparison-item">
+                    <span>Strategy 1 Trades:</span>
+                    <span>365 (43.8% win rate)</span>
+                </div>
+                <div class="comparison-item">
+                    <span>Strategy 2 Trades:</span>
+                    <span>552 (40.2% win rate)</span>
+                </div>
+                <div class="comparison-item" style="margin-top: 10px; padding-top: 10px; border-top: 2px solid #667eea;">
+                    <span><strong>Difference:</strong></span>
+                    <span><strong>+51% more trades</strong></span>
+                </div>
+            </div>
+
+            <div class="summary-card">
+                <h3>⚠️ Risk Analysis</h3>
+                <div class="comparison-item">
+                    <span>Strategy 1 Max DD:</span>
+                    <span class="better">-65.55%</span>
+                </div>
+                <div class="comparison-item">
+                    <span>Strategy 2 Max DD:</span>
+                    <span class="worse">-75.47%</span>
+                </div>
+                <div class="comparison-item">
+                    <span>Strategy 1 Sharpe:</span>
+                    <span class="better">0.18</span>
+                </div>
+                <div class="comparison-item">
+                    <span>Strategy 2 Sharpe:</span>
+                    <span>0.15</span>
+                </div>
+            </div>
+
+            <div class="summary-card">
+                <h3>📊 Key Insights</h3>
+                <div style="padding: 10px 0;">
+                    <p style="margin-bottom: 10px;"><strong>Strategy 2 (Legacy) wins on:</strong></p>
+                    <ul style="margin-left: 20px; line-height: 1.8;">
+                        <li>✅ Higher total returns (+60%)</li>
+                        <li>✅ Better profit factor (1.81 vs 1.72)</li>
+                        <li>✅ Higher risk/reward (2.69 vs 2.20)</li>
+                        <li>✅ Higher expectancy ($2,038 vs $1,920)</li>
+                    </ul>
+                    <p style="margin: 10px 0;"><strong>Strategy 1 (Multi-Obj) wins on:</strong></p>
+                    <ul style="margin-left: 20px; line-height: 1.8;">
+                        <li>✅ Lower max drawdown (65.55% vs 75.47%)</li>
+                        <li>✅ Better Sharpe ratio (0.18 vs 0.15)</li>
+                        <li>✅ Higher win rate (43.8% vs 40.2%)</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="summary-card" style="margin-top: 20px;">
+            <h3>🔍 Conclusion</h3>
+            <p style="line-height: 1.8; color: #495057;">
+                <strong>Strategy 2 (Legacy Non-Multi-Objective)</strong> significantly outperforms Strategy 1 in absolute returns,
+                generating 60% more profit ($424,013 additional equity). It achieves this through more aggressive trading (552 vs 365 trades)
+                and better risk-adjusted returns per trade (higher profit factor and risk/reward ratio).
+            </p>
+            <p style="line-height: 1.8; color: #495057; margin-top: 15px;">
+                However, <strong>Strategy 1 (Multi-Objective Optimized)</strong> demonstrates better risk management with a 10% lower
+                maximum drawdown and higher Sharpe ratio, making it potentially more suitable for risk-averse traders despite lower absolute returns.
+            </p>
+            <p style="line-height: 1.8; color: #495057; margin-top: 15px;">
+                The key difference appears to be in the parameter selection: Strategy 2 uses shorter SMA (20 vs 197) allowing for earlier
+                trend entry, and more responsive supertrend settings that generate more trading opportunities.
+            </p>
+        </div>
+    </div>
+</body>
+</html>

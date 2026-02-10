@@ -48,6 +48,10 @@ env/
 # OS files
 .DS_Store
 .DS_Store?
+
+# Optimization results (timestamped runs saved in optimization_runs/)
+best_params_*.json
+!optimization_runs/README.md
 ._*
 .Spotlight-V100
 .Trashes
@@ -78,6 +82,9 @@ data/*.json
 data/*.pkl
 data/*.pickle
 
+# Download cache
+.download_cache.json
+
 # Keep data directory structure
 !data/.gitkeep
 
@@ -89,9 +96,13 @@ results/*.pdf
 results/*.json
 results/*.pkl
 results/*.pickle
+results/*.txt
 
 # Keep results directory structure
 !results/.gitkeep
+
+# Examples (temporary/testing files)
+examples/
 
 # Logs
 *.log

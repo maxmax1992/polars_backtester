@@ -1,0 +1,38 @@
+{
+  "version": "0.2",
+  "language": "en",
+  "words": [
+    "backtest",
+    "backtests",
+    "backtesting",
+    "Backtest",
+    "OHLCV",
+    "XAUUSD",
+    "maximafteniy",
+    "polars",
+    "pinescript",
+    "vectorized",
+    "dataframe",
+    "dataframes",
+    "Supertrend",
+    "supertrend",
+    "supertrends",
+    "tradingview",
+    "Capitalcom",
+    "mult",
+    "optuna",
+    "Optuna",
+    "hyperparameter",
+    "overfitting",
+    "Parzen"
+  ],
+  "ignorePaths": [
+    "node_modules",
+    ".git",
+    "*.pyc",
+    "__pycache__",
+    ".venv",
+    "venv",
+    "*.lock"
+  ]
+}

@@ -1,10 +1,9 @@
 """
 Pine Script-like indicator library for Python.
-Provides ta.* functions matching TradingView's implementations.
+Provides ta.* functions matching TradingView's implementations using NumPy.
 """
 
 import numpy as np
-from typing import Tuple
 
 
 class TA:
@@ -35,18 +34,16 @@ class TA:
         tr = np.maximum(np.maximum(high_low, high_close), low_close)
         tr[0] = high_low[0]  # First bar only uses high-low
 
-        # ATR using SMA of TR (Pine Script uses RMA, but for simplicity we use SMA)
-        # For exact Pine Script matching, should use Wilder's smoothing (RMA)
+        # ATR using RMA (Wilder's smoothing)
         atr = np.zeros(n)
         atr[0] = tr[0]
 
-        # Use RMA (Wilder's smoothing) to match Pine Script exactly
         alpha = 1.0 / period
         for i in range(1, n):
             if i < period:
-                atr[i] = np.mean(tr[:i+1])
+                atr[i] = np.mean(tr[: i + 1])
             else:
-                atr[i] = alpha * tr[i] + (1 - alpha) * atr[i-1]
+                atr[i] = alpha * tr[i] + (1 - alpha) * atr[i - 1]
 
         return atr
 
@@ -67,15 +64,16 @@ class TA:
 
         for i in range(n):
             if i < period - 1:
-                sma[i] = np.mean(data[:i+1])
+                sma[i] = np.mean(data[: i + 1])
             else:
-                sma[i] = np.mean(data[i-period+1:i+1])
+                sma[i] = np.mean(data[i - period + 1 : i + 1])
 
         return sma
 
     @staticmethod
-    def supertrend(high: np.ndarray, low: np.ndarray, close: np.ndarray,
-                   factor: float, atr_period: int) -> Tuple[np.ndarray, np.ndarray]:
+    def supertrend(
+        high: np.ndarray, low: np.ndarray, close: np.ndarray, factor: float, atr_period: int
+    ) -> tuple[np.ndarray, np.ndarray]:
         """
         Calculate Supertrend indicator matching TradingView's ta.supertrend().
 
@@ -106,32 +104,31 @@ class TA:
         final_ub = np.zeros(n)
         final_lb = np.zeros(n)
         supertrend = np.zeros(n)
-        direction = np.ones(n, dtype=int)  # 1 = downtrend, -1 = uptrend
+        direction = np.ones(n, dtype=int)
 
         final_ub[0] = basic_ub[0]
         final_lb[0] = basic_lb[0]
 
         for i in range(1, n):
             # Final upper band
-            if basic_ub[i] < final_ub[i-1] or close[i-1] > final_ub[i-1]:
+            if basic_ub[i] < final_ub[i - 1] or close[i - 1] > final_ub[i - 1]:
                 final_ub[i] = basic_ub[i]
             else:
-                final_ub[i] = final_ub[i-1]
+                final_ub[i] = final_ub[i - 1]
 
             # Final lower band
-            if basic_lb[i] > final_lb[i-1] or close[i-1] < final_lb[i-1]:
+            if basic_lb[i] > final_lb[i - 1] or close[i - 1] < final_lb[i - 1]:
                 final_lb[i] = basic_lb[i]
             else:
-                final_lb[i] = final_lb[i-1]
+                final_lb[i] = final_lb[i - 1]
 
-            # Direction
-            # Pine Script: dir = 1 when bearish (price below ST), -1 when bullish (price above ST)
+            # Direction (Pine Script: 1 = bearish, -1 = bullish)
             if close[i] > final_ub[i]:
                 direction[i] = -1  # Uptrend (bullish)
             elif close[i] < final_lb[i]:
-                direction[i] = 1   # Downtrend (bearish)
+                direction[i] = 1  # Downtrend (bearish)
             else:
-                direction[i] = direction[i-1]
+                direction[i] = direction[i - 1]
 
             # Supertrend value
             if direction[i] == -1:
@@ -142,8 +139,9 @@ class TA:
         return supertrend, direction
 
     @staticmethod
-    def dmi(high: np.ndarray, low: np.ndarray, close: np.ndarray,
-            period: int) -> Tuple[np.ndarray, np.ndarray, np.ndarray]:
+    def dmi(
+        high: np.ndarray, low: np.ndarray, close: np.ndarray, period: int
+    ) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
         """
         Calculate DMI (Directional Movement Index) and ADX.
 
@@ -163,8 +161,8 @@ class TA:
         minus_dm = np.zeros(n)
 
         for i in range(1, n):
-            up_move = high[i] - high[i-1]
-            down_move = low[i-1] - low[i]
+            up_move = high[i] - high[i - 1]
+            down_move = low[i - 1] - low[i]
 
             if up_move > down_move and up_move > 0:
                 plus_dm[i] = up_move
@@ -184,11 +182,11 @@ class TA:
 
         for i in range(1, n):
             if i < period:
-                plus_dm_smooth[i] = np.mean(plus_dm[:i+1])
-                minus_dm_smooth[i] = np.mean(minus_dm[:i+1])
+                plus_dm_smooth[i] = np.mean(plus_dm[: i + 1])
+                minus_dm_smooth[i] = np.mean(minus_dm[: i + 1])
             else:
-                plus_dm_smooth[i] = alpha * plus_dm[i] + (1 - alpha) * plus_dm_smooth[i-1]
-                minus_dm_smooth[i] = alpha * minus_dm[i] + (1 - alpha) * minus_dm_smooth[i-1]
+                plus_dm_smooth[i] = alpha * plus_dm[i] + (1 - alpha) * plus_dm_smooth[i - 1]
+                minus_dm_smooth[i] = alpha * minus_dm[i] + (1 - alpha) * minus_dm_smooth[i - 1]
 
         # Directional Indicators
         di_plus = 100 * plus_dm_smooth / atr
@@ -203,9 +201,9 @@ class TA:
 
         for i in range(1, n):
             if i < period:
-                adx[i] = np.mean(dx[:i+1])
+                adx[i] = np.mean(dx[: i + 1])
             else:
-                adx[i] = alpha * dx[i] + (1 - alpha) * adx[i-1]
+                adx[i] = alpha * dx[i] + (1 - alpha) * adx[i - 1]
 
         return di_plus, di_minus, adx
 
